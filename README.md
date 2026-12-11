@@ -40,6 +40,7 @@ Check the [Docker](#docker---run-nwa-through-docker-for-those-do-not-have-a-go-e
 - **[Dry-Run](#dry-run---preview-operations-without-modifying-files)**: Preview operations without modifying files
 - **[Config](#config-mode)**: Edit files according to the configuration file
 - **[Built-in License Header Templates and Custom Templates](#built-in-license-header-templates-and-custom-templates)**: Use custom templates 
+- **[Built-in File Types](#built-in-file-types)**: File types supported by default
 - **[Used in GitHub Actions](#used-in-github-actions)**: Use NWA in GitHub Actions
 - **[Used in pre-commit](#used-in-pre-commit)**: Use NWA in pre-commit
 - **[Docker](#docker---run-nwa-through-docker-for-those-do-not-have-a-go-environment)**: Run NWA through docker, for those who do not have a Go environment
@@ -82,18 +83,18 @@ Use "nwa [command] --help" for more information about a command.
 
 - **Advanced**
 
-| Short | Long       | Default               | Description                                                                                                                                            |
-|-------|------------|-----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| -V    | --verbose  | `false` (unspecified) | verbose mode (Allow log output below the **WARN** level)                                                                                               |
-| -m    | --mute     | `false` (unspecified) | mute mode (Disable all log output)                                                                                                                     |
-| -t    | --tmpl     | `""`                  | template file path                                                                                                                                     |
-| -T    | --tmpltype | `""`                  | template type (`live`, `static`, `raw`)                                                                                                                |
-| -f    | --fuzzy    | `false` (unspecified) | commands `check` and `remove` will ignore differences in the **year** within the license header                                                        |
+| Short | Long       | Default               | Description                                                                                                                                                                                |
+|-------|------------|-----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -V    | --verbose  | `false` (unspecified) | verbose mode (Allow log output below the **WARN** level)                                                                                                                                   |
+| -m    | --mute     | `false` (unspecified) | mute mode (Disable all log output)                                                                                                                                                         |
+| -t    | --tmpl     | `""`                  | template file path                                                                                                                                                                         |
+| -T    | --tmpltype | `""`                  | template type (`live`, `static`, `raw`)                                                                                                                                                    |
+| -f    | --fuzzy    | `false` (unspecified) | commands `check` and `remove` will ignore differences in the **year** within the license header                                                                                            |
 | -k    | --keyword  | `[]`                  | keyword used to confirm the existence of license headers; generally not needed, only use when NWA cannot correctly identify your license header (only used in commands `add` and `update`) |
-| -S    | --style    | `[]`                  | customize the comment style (`line`, `block`, `hash`, `doc`, `starred-block`) for different extensions in the format `extension:style`, e.g.`go:block` |
-| -D    | --dry-run  | `false` (unspecified) | dry-run mode: print operations without modifying files (not available for `check` command)                                                               |
-|       | --diff     | `false` (unspecified) | show unified diff for mismatched headers (only available for `check` command)                                                                             |
-|       | --no-color | `false` (unspecified) | disable color output                                                                                                                                   |
+| -S    | --style    | `[]`                  | customize the comment style (`line`, `block`, `hash`, `doc`, `starred-block`) for different extensions in the format `extension:style`, e.g.`go:block`                                     |
+| -D    | --dry-run  | `false` (unspecified) | dry-run mode: print operations without modifying files (not available for `check` command)                                                                                                 |
+|       | --diff     | `false` (unspecified) | show unified diff for mismatched headers (only available for `check` command)                                                                                                              |
+|       | --no-color | `false` (unspecified) | disable color output                                                                                                                                                                       |
 
 ### DoubleStar(**) Patterns
 
@@ -404,6 +405,8 @@ nwa:
 | AGPL-3.0 or Later | `agpl-3.0-or-later`                                           |
 | AGPL-3.0 Only     | `agpl-3.0-only`                                               |
 
+If your license is not listed above, you can open an [issue](https://github.com/B1NARY-GR0UP/nwa/issues) to request support or submit a [PR](https://github.com/B1NARY-GR0UP/nwa/pulls) to add a template.
+
 - **Custom Templates**
 
 > **NOTE: When using a custom template, you must specify both the template type and the template itself (use a file path in common mode, and template content in config mode).**
@@ -508,6 +511,25 @@ nwa add -T raw -t myrawtmpl.txt "**/*.java"
 This command example uses the content in `myrawtmpl.txt` as the license header. NWA will **not** generate license headers with different comment types based on the file type **but** will instead add the content of `myrawtmpl.txt` directly to each file (include blank line).
 
 </details>
+
+### Built-in File Types
+
+NWA selects a default comment style based on the file extension or name, ignoring case.
+
+| Default comment style | File extensions and names                                                                                                                                                                                                                             |
+|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `/* ... */`           | `.c`, `.h`, `.gv`, `.java`, `.scala`, `.kt`, `.kts`, `.php`, `.thrift`                                                                                                                                                                                |
+| `/** ... */`          | `.js`, `.mjs`, `.cjs`, `.jsx`, `.tsx`, `.css`, `.scss`, `.sass`, `.ts`, `.cts`, `.mts`                                                                                                                                                                |
+| `//`                  | `.cc`, `.cpp`, `.cs`, `.go`, `.hcl`, `.hh`, `.hpp`, `.m`, `.mm`, `.proto`, `.rs`, `.swift`, `.dart`, `.groovy`, `.v`, `.sv`                                                                                                                           |
+| `#`                   | `.py`, `.sh`, `.yaml`, `.yml`, `.mk`, `.dockerfile`, `.rb`, `.tcl`, `.tf`, `.bzl`, `.pl`, `.pp`, `.build`, `.toml`, `.nix`, `.ps1`, `.psm1`, `Makefile`, `Containerfile`, `Dockerfile`, `Gemfile`, `BUILD`, `CMakeLists.txt`, `*.cmake`, `*.cmake.in` |
+| `;;`                  | `.el`, `.lisp`                                                                                                                                                                                                                                        |
+| `%`                   | `.erl`                                                                                                                                                                                                                                                |
+| `--`                  | `.hs`, `.sql`, `.sdl`, `.lua`                                                                                                                                                                                                                         |
+| `<!-- ... -->`        | `.html`, `.markdown`, `.md`, `.xml`, `.vue`, `.wxi`, `.wxl`, `.wxs`                                                                                                                                                                                   |
+| `{# ... #}`           | `.j2`, `.twig`                                                                                                                                                                                                                                        |
+| `(** ... *)`          | `.ml`, `.mli`, `.mll`, `.mly`                                                                                                                                                                                                                         |
+| `"`                   | `.vim`                                                                                                                                                                                                                                                |
+| `{{!-- ... --}}`      | `.hbs`, `.handlebars`                                                                                                                                                                                                                                 |
 
 ### Used in GitHub Actions
 
