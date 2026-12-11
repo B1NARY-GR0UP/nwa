@@ -54,11 +54,11 @@ var (
 )
 
 const (
-	TagAdd    = "ADD  "
+	TagAdd    = "ADD   "
 	TagUpdate = "UPDATE"
 	TagRemove = "REMOVE"
-	TagCheck  = "CHECK"
-	TagSkip   = "SKIP "
+	TagCheck  = "CHECK "
+	TagSkip   = "SKIP  "
 )
 
 type Level int
